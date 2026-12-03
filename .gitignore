@@ -1,0 +1,24 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.streamlit/secrets.toml
+*.db
+*.sqlite
+*.sqlite3
+.coverage
+htmlcov/
+.DS_Store
+Thumbs.db
+
+# Files types
+*.log
+*.docx
+*.pdf
+
+# Puzzle database files
+lichess_db_puzzle.csv
