@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#17253d">
+    <meta
+      name="description"
+      content="KnightNudge chess learning workspace"
+    >
+    <title>KnightNudge — Chess learning studio</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="auth-screen" id="auth-screen">
+      <section class="auth-card" aria-labelledby="auth-title">
+        <a class="brand auth-brand" href="/" aria-label="KnightNudge home">
+          <span class="brand-mark" aria-hidden="true">♞</span>
+          <span class="brand-copy">
+            <strong>KnightNudge</strong>
+            <small>CHESS LEARNING STUDIO</small>
+          </span>
+        </a>
+        <p class="eyebrow"><span class="eyebrow-mark"></span> YOUR PRIVATE CHESS SPACE</p>
+        <h1 id="auth-title">Create your account</h1>
+        <p class="auth-copy" id="auth-description">Save your chess sessions and practice history to your local workspace.</p>
+        <form id="auth-form">
+          <label for="auth-username">Username</label>
+          <input
+            id="auth-username"
+            name="username"
+            minlength="3"
+            maxlength="32"
+            pattern="[A-Za-z0-9_.\-]+"
+            autocomplete="username"
+            placeholder="Choose a username"
+            required
+          >
+          <label for="auth-password">Password</label>
+          <input
+            id="auth-password"
+            name="password"
+            type="password"
+            minlength="8"
+            maxlength="128"
+            autocomplete="new-password"
+            placeholder="At least 8 characters"
+            required
+          >
+          <label for="auth-confirm-password" id="auth-confirm-label">Confirm password</label>
+          <input
+            id="auth-confirm-password"
+            name="confirm-password"
+            type="password"
+            minlength="8"
+            maxlength="128"
+            autocomplete="new-password"
+            placeholder="Enter your password again"
+          >
+          <p class="auth-message" id="auth-message" role="alert" hidden></p>
+          <button class="button button-primary auth-submit" id="auth-submit" type="submit">Create account</button>
+        </form>
+        <button class="auth-toggle" id="auth-toggle" type="button">Already have an account? Sign in</button>
+        <p class="auth-footnote">Your account and progress stay on this device.</p>
+      </section>
+    </main>
+
+    <div class="app-frame" id="app-frame" hidden>
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="KnightNudge home">
+          <span class="brand-mark" aria-hidden="true">♞</span>
+          <span class="brand-copy">
+            <strong>KnightNudge</strong>
+            <small>CHESS LEARNING STUDIO</small>
+          </span>
+        </a>
+
+        <div class="nav-caption">WORKSPACE</div>
+        <nav class="primary-nav" aria-label="Primary navigation">
+          <button class="nav-link is-active" data-page="workspace">
+            <span class="nav-icon" aria-hidden="true">▦</span>
+            <span>Learning studio</span>
+          </button>
+          <button class="nav-link" data-page="free-play">
+            <span class="nav-icon" aria-hidden="true">♜</span>
+            <span>Free play</span>
+          </button>
+          <button class="nav-link" data-page="puzzles">
+            <span class="nav-icon" aria-hidden="true">♟</span>
+            <span>Puzzle practice</span>
+            <span class="nav-count" id="puzzle-count-nav">—</span>
+          </button>
+          <button class="nav-link" data-page="sessions">
+            <span class="nav-icon" aria-hidden="true">◉</span>
+            <span>Saved sessions</span>
+          </button>
+          <button class="nav-link" data-page="settings">
+            <span class="nav-icon" aria-hidden="true">⚙</span>
+            <span>Settings</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <div class="sidebar-footer">
+          <div class="avatar avatar-small">L</div>
+          <div class="sidebar-user">
+            <strong id="sidebar-username">Learner</strong>
+            <small>Local account</small>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-shell">
+        <header class="topbar">
+          <div class="topbar-context">
+            <h1 id="current-page-title">Learning studio</h1>
+          </div>
+          <div class="topbar-actions">
+            <button
+              class="button button-primary button-small"
+              id="new-session"
+              title="Save this session and start a new one"
+            >
+              <span aria-hidden="true">＋</span>
+              New study session
+            </button>
+            <button class="button button-outline button-small" id="logout-button">Sign out</button>
+          </div>
+        </header>
+
+        <main class="content">
+          <section class="page is-active" id="page-workspace">
+            <div class="page-intro intro-workspace">
+              <div>
+                <p class="eyebrow"><span class="eyebrow-mark"></span> LEARNING STUDIO</p>
+                <h2>Explore the position.</h2>
+                <p class="intro-copy">
+                  Set up a position, play through ideas, and compare plans in side variations.
+                </p>
+              </div>
+            </div>
+
+            <div class="workspace-grid">
+              <section class="card board-card">
+                <div class="card-heading board-heading">
+                  <div>
+                    <div class="section-label">THE BOARD</div>
+                    <h3>Your position</h3>
+                  </div>
+                </div>
+
+                <div class="fen-bar">
+                  <label for="fen-input">Position FEN</label>
+                  <div class="fen-input-wrap">
+                    <input
+                      id="fen-input"
+                      spellcheck="false"
+                      autocomplete="off"
+                      aria-label="Position FEN"
+                    >
+                    <button class="button button-outline button-small" id="load-fen">Load</button>
+                  </div>
+                </div>
+
+                <div class="board-stage">
+                  <div class="board-frame">
+                    <svg
+                      id="main-board"
+                      class="chessboard"
+                      viewBox="0 0 680 680"
+                      role="group"
+                      aria-label="Interactive chessboard"
+                    ></svg>
+                  </div>
+                  <div class="board-rail">
+                    <div class="rail-section">
+                      <div class="rail-heading board-status">
+                        <span class="turn-indicator" id="turn-indicator">●</span>
+                        <span id="turn-label">White to move</span>
+                      </div>
+                      <span class="rail-caption">CURRENT TURN</span>
+                    </div>
+                    <div class="rail-divider"></div>
+                    <div class="rail-section">
+                      <div class="rail-heading">
+                        <span class="rail-number" id="move-count">0</span>
+                        <span>moves played</span>
+                      </div>
+                      <span class="rail-caption">MOVE HISTORY</span>
+                    </div>
+                    <div class="move-list" id="move-list">
+                      <span class="empty-note">Your moves will appear here.</span>
+                    </div>
+                    <div class="rail-spacer"></div>
+                  </div>
+                </div>
+
+                <div class="board-controls">
+                  <div class="board-tool-buttons">
+                    <label class="promotion-control" for="promotion-piece">
+                      <span>Promote to</span>
+                      <select id="promotion-piece" aria-label="Promote a pawn to">
+                      <option value="q">Queen</option>
+                      <option value="r">Rook</option>
+                      <option value="b">Bishop</option>
+                      <option value="n">Knight</option>
+                      </select>
+                    </label>
+                    <button class="icon-button" id="undo-main" title="Undo move" aria-label="Undo move">↶</button>
+                    <button class="icon-button" id="reset-main" title="Reset position" aria-label="Reset position">⟲</button>
+                    <button class="button button-soft" id="toggle-editor">Edit pieces</button>
+                    <button class="button button-soft" id="toggle-learning-evaluation" type="button" aria-expanded="false" aria-controls="learning-evaluation">Show evaluation</button>
+                  </div>
+                </div>
+
+                <section class="editor-panel" id="editor-panel" hidden>
+                  <div class="editor-heading">
+                    <div>
+                      <div class="section-label">POSITION EDITOR</div>
+                      <h4>Build a position</h4>
+                    </div>
+                    <button class="icon-button icon-button-close" id="close-editor" aria-label="Close editor">×</button>
+                  </div>
+                  <p class="muted-copy">Choose a piece, then select a square. The edited position is validated before it becomes active.</p>
+                  <div class="piece-palette" id="piece-palette" aria-label="Choose a piece"></div>
+                  <div class="editor-fields">
+                    <label>Side to move
+                      <select id="editor-turn"><option value="w">White</option><option value="b">Black</option></select>
+                    </label>
+                    <label>Castling rights
+                      <input id="editor-castling" value="KQkq" maxlength="4">
+                    </label>
+                    <label>En passant
+                      <input id="editor-ep" placeholder="—" maxlength="2">
+                    </label>
+                  </div>
+                  <div class="editor-actions">
+                    <button class="button button-outline" id="editor-clear">Clear square</button>
+                    <button class="button button-outline" id="editor-clear-board">Clear pieces</button>
+                    <button class="button button-outline" id="editor-reset-board">Reset board</button>
+                    <button class="button button-primary" id="apply-editor">Use this position <span aria-hidden="true">→</span></button>
+                  </div>
+                </section>
+
+              </section>
+
+              <div class="workspace-side">
+                <aside class="card free-play-analysis learning-evaluation" id="learning-evaluation" hidden>
+                  <div class="section-label">ENGINE REVIEW</div>
+                  <h3>Position evaluation</h3>
+                  <div class="evaluation-score-row">
+                    <strong id="learning-eval-score">—</strong>
+                    <span id="learning-eval-status" aria-live="polite">Ready when requested</span>
+                  </div>
+                  <div class="evaluation-bar" role="img" aria-label="Learning Studio position evaluation">
+                    <span id="learning-eval-bar"></span>
+                  </div>
+                  <div class="evaluation-colors"><span>White</span><span>Black</span></div>
+                  <div class="free-play-engine-detail">
+                    <span>Depth</span>
+                    <strong id="learning-depth">—</strong>
+                  </div>
+                  <div class="free-play-lines-heading">
+                    <span class="section-label">ENGINE LINES</span>
+                  </div>
+                  <div class="free-play-engine-lines" id="learning-engine-lines" aria-live="polite">
+                    <span class="empty-note">Show evaluation to request an engine review.</span>
+                  </div>
+                  <div class="free-play-move-heading">
+                    <span class="section-label">SESSION MOVES</span>
+                    <span id="learning-move-count">0 moves</span>
+                  </div>
+                  <div class="free-play-moves" id="learning-moves">
+                    <span class="empty-note">Moves played in this session appear here.</span>
+                  </div>
+                  <p class="free-play-note">This engine review is separate from the tutor conversation.</p>
+                </aside>
+                <section class="card variation-card">
+                  <div class="card-heading">
+                    <div>
+                      <div class="section-label">THINK AHEAD</div>
+                      <h3>Side variations</h3>
+                    </div>
+                    <button class="icon-button icon-button-add" id="create-variation" title="Create variation" aria-label="Create variation">＋</button>
+                  </div>
+                  <p class="muted-copy">Try a different plan without changing your main position.</p>
+                  <div class="variation-empty" id="variation-empty">
+                    <span class="variation-empty-icon">↗</span>
+                    <span>No variations yet.<br><strong>Create one to try another plan.</strong></span>
+                  </div>
+                  <div class="variation-workspace" id="variation-workspace" hidden>
+                    <div class="variation-select-row">
+                      <select id="variation-select" aria-label="Select variation"></select>
+                      <button class="icon-button" id="undo-variation" title="Undo variation move" aria-label="Undo variation move">↶</button>
+                      <button class="icon-button" id="reset-variation" title="Reset variation" aria-label="Reset variation">⟲</button>
+                    </div>
+                    <svg id="variation-board" class="chessboard chessboard-small" viewBox="0 0 680 680" role="group" aria-label="Variation chessboard"></svg>
+                    <div class="variation-status board-status">
+                      <span class="turn-indicator" id="variation-turn-indicator">●</span>
+                      <span id="variation-turn-label">White to move</span>
+                    </div>
+                    <p class="variation-moves" id="variation-moves"></p>
+                  </div>
+                </section>
+                <section class="card conversation-card">
+                  <div class="card-heading">
+                    <div>
+                      <div class="section-label">TUTOR CONVERSATION</div>
+                      <h3>Talk through your thinking</h3>
+                    </div>
+                    <button class="button button-outline button-small" id="start-tutor-conversation" type="button">Start conversation</button>
+                  </div>
+                  <p class="conversation-empty" id="conversation-start-note">Start a conversation when you want to discuss this position. It is saved when you send your first message.</p>
+                  <div class="conversation-thread" id="conversation-thread" aria-live="polite" hidden>
+                    <p class="conversation-empty">Ask a question or note what you are considering about this position.</p>
+                  </div>
+                  <form class="conversation-form" id="conversation-form" hidden>
+                    <label class="sr-only" for="conversation-input">Your message</label>
+                    <textarea id="conversation-input" maxlength="4000" rows="3" placeholder="What are you thinking about this position?"></textarea>
+                    <div class="conversation-compose-footer">
+                      <span>Messages are saved with this session.</span>
+                      <button class="button button-primary button-small" type="submit">Send</button>
+                    </div>
+                  </form>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <section class="page" id="page-free-play">
+            <div class="page-intro">
+              <div>
+                <p class="eyebrow"><span class="eyebrow-mark"></span> FREE PLAY</p>
+                <h2>Explore the position. <em>Try an idea.</em></h2>
+                <p class="intro-copy">Play either side and watch Stockfish evaluate your plans as you explore.</p>
+              </div>
+            </div>
+
+            <div class="free-play-grid">
+              <section class="card free-play-card">
+                <div class="card-heading">
+                  <div>
+                    <div class="section-label">YOUR BOARD</div>
+                    <h3>Play out your ideas</h3>
+                  </div>
+                </div>
+                <div class="free-play-board-wrap">
+                  <div class="board-frame free-play-board-frame">
+                    <svg id="free-play-board" class="chessboard" viewBox="0 0 680 680" role="group" aria-label="Free play chessboard"></svg>
+                  </div>
+                  <div class="free-play-turn board-status" id="free-play-turn" aria-live="polite">
+                    <span class="turn-indicator" id="free-play-turn-indicator">●</span>
+                    <span id="free-play-turn-label">White to move</span>
+                  </div>
+                </div>
+                <div class="fen-bar practice-fen">
+                  <label for="free-play-fen">Current position FEN</label>
+                  <div class="fen-input-wrap">
+                    <input id="free-play-fen" readonly spellcheck="false" aria-label="Free play position FEN">
+                    <button class="button button-outline button-small" id="copy-free-play-fen" type="button">Copy FEN</button>
+                  </div>
+                  <small>Paste this into Position FEN in the Learning Studio.</small>
+                </div>
+                <div class="free-play-controls">
+                  <div class="board-tool-buttons">
+                    <label class="promotion-control" for="free-play-promotion">
+                      <span>Promote to</span>
+                      <select id="free-play-promotion" aria-label="Promote a pawn to">
+                      <option value="q">Queen</option>
+                      <option value="r">Rook</option>
+                      <option value="b">Bishop</option>
+                      <option value="n">Knight</option>
+                      </select>
+                    </label>
+                    <button class="icon-button" id="free-play-undo" title="Undo move" aria-label="Undo move">↶</button>
+                    <button class="icon-button" id="free-play-reset" title="Reset position" aria-label="Reset position">⟲</button>
+                  </div>
+                  <p class="free-play-helper">Move pieces on the board to explore different plans.</p>
+                </div>
+              </section>
+
+              <aside class="card free-play-analysis">
+                <div class="section-label">LIVE ENGINE REVIEW</div>
+                <h3>Position evaluation</h3>
+                <div class="evaluation-score-row">
+                  <strong id="free-play-eval-score">—</strong>
+                  <span id="free-play-eval-status" aria-live="polite">Waiting for Stockfish</span>
+                </div>
+                <div class="evaluation-bar" role="img" aria-label="Position evaluation">
+                  <span id="free-play-eval-bar"></span>
+                </div>
+                <div class="evaluation-colors"><span>White</span><span>Black</span></div>
+                <div class="free-play-engine-detail">
+                  <span>Depth</span>
+                  <strong id="free-play-depth">—</strong>
+                </div>
+                <div class="free-play-lines-heading">
+                  <span class="section-label">ENGINE LINES</span>
+                </div>
+                <div class="free-play-engine-lines" id="free-play-engine-lines" aria-live="polite">
+                  <span class="empty-note">Waiting for the first engine line.</span>
+                </div>
+                <div class="free-play-move-heading">
+                  <span class="section-label">YOUR MOVES</span>
+                  <span id="free-play-move-count">0 moves</span>
+                </div>
+                <div class="free-play-moves" id="free-play-moves">
+                  <span class="empty-note">Moves you play will appear here.</span>
+                </div>
+                <p class="free-play-note">Free Play is temporary and isn’t saved to your profile.</p>
+              </aside>
+            </div>
+          </section>
+
+          <section class="page" id="page-puzzles">
+            <div class="page-intro">
+              <div>
+                <p class="eyebrow"><span class="eyebrow-mark"></span> PUZZLE PRACTICE</p>
+                <h2>Find the best move.</h2>
+                <p class="intro-copy">Play on the board. An incorrect legal move ends the attempt; choose whether to retry or move on.</p>
+              </div>
+              <div class="stat-chip"><span class="stat-chip-icon">♟</span><span><strong id="puzzle-count">0</strong><small>PUZZLES AVAILABLE</small></span></div>
+            </div>
+
+            <div class="puzzle-layout">
+              <section class="card puzzle-card">
+                <div class="card-heading">
+                  <div><div class="section-label">PUZZLES</div><h3>Choose a puzzle</h3></div>
+                </div>
+                <form id="puzzle-filter-form" class="filter-form">
+                  <label>Rating from<input id="filter-min-rating" type="number" min="0" value="800"></label>
+                  <label>Rating to<input id="filter-max-rating" type="number" min="0" value="2000"></label>
+                  <div class="tag-filter">
+                    <label for="filter-theme-search">Theme</label>
+                    <input id="filter-theme-search" type="search" placeholder="Search, then select a theme" autocomplete="off">
+                    <select id="filter-theme" aria-label="Choose a theme">
+                      <option value="">All themes</option>
+                    </select>
+                    <small id="filter-theme-count" aria-live="polite">Loading tags...</small>
+                  </div>
+                  <div class="tag-filter">
+                    <label for="filter-opening-search">Opening tag</label>
+                    <input id="filter-opening-search" type="search" placeholder="Search, then select an opening" autocomplete="off">
+                    <select id="filter-opening" aria-label="Choose an opening tag">
+                      <option value="">All openings</option>
+                    </select>
+                    <small id="filter-opening-count" aria-live="polite">Loading tags...</small>
+                  </div>
+                  <button class="button button-primary" type="submit">Find a puzzle <span aria-hidden="true">→</span></button>
+                  <small id="puzzle-match-count" class="puzzle-match-count" aria-live="polite">Checking matching puzzles…</small>
+                </form>
+                <div class="puzzle-empty" id="puzzle-empty" aria-live="polite">
+                  <div class="empty-illustration"><span>♞</span><i></i><i></i><i></i></div>
+                  <h4 id="puzzle-empty-title">Choose a puzzle</h4>
+                  <p id="puzzle-empty-copy">Adjust the filters, then load a puzzle.</p>
+                </div>
+                <div class="puzzle-active" id="puzzle-active" hidden>
+                  <div class="puzzle-meta">
+                    <div><span class="section-label">PUZZLE <span id="active-puzzle-id"></span></span><h4 id="active-puzzle-title">Find the move</h4></div>
+                    <span class="rating-pill" id="active-puzzle-rating"></span>
+                    <div class="puzzle-actions">
+                      <button class="button button-outline button-small" id="puzzle-advice" type="button" aria-expanded="false">Show hint</button>
+                      <button class="button button-outline button-small" id="puzzle-show-move" type="button">Show correct move</button>
+                      <button class="button button-outline button-small" id="puzzle-retry" type="button" hidden>Retry puzzle</button>
+                      <button class="button button-primary button-small" id="puzzle-next" type="button" hidden>Next puzzle <span aria-hidden="true">→</span></button>
+                    </div>
+                  </div>
+                  <div class="puzzle-board-wrap">
+                    <svg id="puzzle-board" class="chessboard" viewBox="0 0 680 680" role="group" aria-label="Puzzle chessboard"></svg>
+                    <div class="puzzle-instruction board-status">
+                      <span class="turn-indicator" id="puzzle-turn-indicator">●</span>
+                      <span id="puzzle-turn-label">Your turn</span>
+                      <span class="move-hint-label">Play on the board.</span>
+                    </div>
+                  </div>
+                  <div class="fen-bar practice-fen">
+                    <label for="puzzle-fen">Current position FEN</label>
+                    <div class="fen-input-wrap">
+                      <input id="puzzle-fen" readonly spellcheck="false" aria-label="Puzzle position FEN">
+                      <button class="button button-outline button-small" id="copy-puzzle-fen" type="button">Copy FEN</button>
+                    </div>
+                    <small>Paste this into Position FEN in the Learning Studio.</small>
+                  </div>
+                  <div class="puzzle-feedback" id="puzzle-feedback" aria-live="polite"></div>
+                  <div class="puzzle-tags" id="active-puzzle-tags"></div>
+                </div>
+              </section>
+
+              <aside class="card puzzle-side-card">
+                <div class="section-label">HOW TO PLAY</div>
+                <h3>Solve it on the board.</h3>
+                <p>Find the best move for the side to move. Show hint to highlight the pieces for the next move, or reveal the correct move one step at a time. An incorrect legal move ends the attempt; choose Retry puzzle or Next puzzle.</p>
+              </aside>
+            </div>
+          </section>
+
+          <section class="page" id="page-sessions">
+            <div class="page-intro">
+              <div>
+                <p class="eyebrow"><span class="eyebrow-mark"></span> YOUR WORK</p>
+                <h2>Saved sessions.</h2>
+                <p class="intro-copy">Continue a saved session from where you left off, or delete one you no longer need. Each app launch starts a fresh board.</p>
+              </div>
+            </div>
+            <div class="sessions-page-grid">
+              <section class="card history-card saved-sessions-card">
+                <div class="card-heading"><div><div class="section-label">SESSION HISTORY</div><h3>Your saved sessions</h3></div><span class="history-count" id="session-history-count">0</span></div>
+                <div class="table-wrap">
+                  <table><thead><tr><th>COMPLETED</th><th>MOVES</th><th>ACTIONS</th></tr></thead><tbody id="session-history"></tbody></table>
+                </div>
+                <div class="history-empty" id="session-history-empty">Completed sessions will appear here.</div>
+              </section>
+              <section class="card history-card">
+                <div class="card-heading"><div><div class="section-label">PUZZLE PRACTICE</div><h3>Puzzle attempts</h3></div><span class="history-count" id="attempt-history-count">0</span></div>
+                <div class="table-wrap">
+                  <table><thead><tr><th>PUZZLE</th><th>DATE</th><th>RESULT</th><th>MOVES</th></tr></thead><tbody id="attempt-history"></tbody></table>
+                </div>
+                <div class="history-empty" id="attempt-history-empty">Completed and in-progress attempts will appear here.</div>
+              </section>
+            </div>
+          </section>
+
+          <section class="page" id="page-settings">
+            <div class="page-intro">
+              <div>
+                <p class="eyebrow"><span class="eyebrow-mark"></span> SETTINGS</p>
+                <h2>Data and engine.</h2>
+              </div>
+            </div>
+            <div class="settings-grid">
+              <section class="card setting-card">
+                <div class="setting-icon setting-icon-green">▣</div>
+                <div class="section-label">YOUR DATA</div>
+                <h3>Saved on this device</h3>
+                <p>Your sessions, messages, puzzle results, and profile are stored locally.</p>
+                <code class="setting-value" id="setting-database-path">Loading…</code>
+              </section>
+              <section class="card setting-card setting-profile-card">
+                <div class="setting-icon setting-icon-green">◉</div>
+                <div class="section-label">LEARNER PROFILE</div>
+                <h3>About your chess</h3>
+                <form id="profile-form" class="profile-form">
+                  <label>Current Elo <input id="profile-elo-input" type="number" min="0" placeholder="Optional"></label>
+                  <label>Rating source <input id="profile-source-input" maxlength="120" placeholder="e.g. self-reported"></label>
+                  <button class="button button-primary" type="submit">Save profile</button>
+                </form>
+              </section>
+              <section class="card setting-card">
+                <div class="setting-icon setting-icon-gold">♟</div>
+                <div class="section-label">POSITION ANALYSIS</div>
+                <h3>Stockfish</h3>
+                <p>Stockfish powers engine analysis in Free Play.</p>
+                <span class="setting-status" id="setting-stockfish"><i></i>Checking availability</span>
+                <span class="setting-footnote">Install Stockfish and set <code>STOCKFISH_PATH</code> to enable analysis.</span>
+              </section>
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
