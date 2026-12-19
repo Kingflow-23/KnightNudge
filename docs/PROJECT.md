@@ -40,6 +40,7 @@ KnightNudge:
 - Reconstructs the chessboard.
 - Identifies the side to move.
 - Checks the position's validity.
+- Saves the valid pasted position to the active learning session immediately.
 - Prepares the chess analysis context.
 
 The learner can optionally describe their problem, question or observation about the position.
@@ -439,9 +440,14 @@ The tutor must remember the conversation, relevant positions, learner reasoning 
 
 It uses this information to avoid repetition and adapt its next questions.
 
+The current application persists session positions and conversation messages,
+but no tutor currently reads that data or generates responses.
+
 ### 12.3 Cross-session memory
 
-Cross-session learner history is a possible extension.
+Completed learning sessions, puzzle attempts, and profile metadata are already
+stored per learner. Using that history to adapt tutoring across sessions remains
+a possible extension.
 
 It can allow KnightNudge to remember previous difficulties, completed exercises and demonstrated progress.
 

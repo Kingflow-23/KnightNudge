@@ -1,24 +1,36 @@
+# Local environment and secrets
 .env
 .venv/
 venv/
+
+# Python cache and test output
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .ruff_cache/
 *.egg-info/
-.streamlit/secrets.toml
+
+# Local databases and imported puzzle data
 *.db
 *.sqlite
 *.sqlite3
+data/puzzles/lichess_db_puzzle.csv
+data/puzzles/lichess_db_puzzle.csv.zst
+data/puzzles/import_errors.csv
+
+# Keep Stockfish binaries and source out of this repository.
+data/stockfish/**
+!data/stockfish/.gitkeep
+
+# Generated test and operating-system files
 .coverage
 htmlcov/
 .DS_Store
 Thumbs.db
-
-# Files types
 *.log
 *.docx
 *.pdf
 
-# Puzzle database files
-lichess_db_puzzle.csv
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+test.ipynb
